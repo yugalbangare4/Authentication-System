@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Mail, Lock, KeyRound, AlertCircle, CheckCircle, ArrowRight } from 'lucide-react';
+import { Mail, Lock, KeyRound, AlertCircle, CheckCircle, ArrowRight, Loader, RefreshCw, CheckCircle2 } from 'lucide-react';
 
 const ResetPasswordPage = () => {
   const [searchParams] = useSearchParams();
@@ -10,7 +10,10 @@ const ResetPasswordPage = () => {
   const [newPassword, setNewPassword] = useState('');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [resendMessage, setResendMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [isResending, setIsResending] = useState(false);
+  const [cooldown, setCooldown] = useState(60); // 60 seconds cooldown initially
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -20,10 +23,53 @@ const ResetPasswordPage = () => {
     }
   }, [searchParams]);
 
+  // Timer for resend cooldown
+  useEffect(() => {
+    if (cooldown > 0) {
+      const timer = setTimeout(() => setCooldown(cooldown - 1), 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [cooldown]);
+
+  const handleResend = async () => {
+    if (!email) {
+      setError('Please provide your email address first.');
+      return;
+    }
+
+    if (cooldown > 0) return;
+
+    setError('');
+    setResendMessage('');
+    setIsResending(true);
+
+    try {
+      const response = await fetch('/api/auth/forgot-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to resend reset code');
+      }
+
+      setResendMessage(data.message || 'Reset code resent successfully!');
+      setCooldown(60); // Reset cooldown
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setIsResending(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setSuccess('');
+    setResendMessage('');
     setIsLoading(true);
 
     try {
@@ -60,14 +106,21 @@ const ResetPasswordPage = () => {
         <p style={{ marginBottom: '2rem' }}>Enter the 6-digit code sent to your email and your new password.</p>
 
         {success && (
-          <div className="alert alert-success">
+          <div className="alert alert-success" style={{ marginBottom: '1rem' }}>
             <CheckCircle size={18} />
             <span>{success} Redirecting...</span>
           </div>
         )}
 
+        {resendMessage && (
+          <div className="alert alert-success" style={{ textAlign: 'left', marginBottom: '1rem', backgroundColor: 'rgba(16, 185, 129, 0.1)', color: '#10b981', border: '1px solid rgba(16, 185, 129, 0.2)', padding: '0.75rem', borderRadius: '0.5rem', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+            <CheckCircle2 size={18} />
+            <span>{resendMessage}</span>
+          </div>
+        )}
+
         {error && (
-          <div className="alert alert-error">
+          <div className="alert alert-error" style={{ marginBottom: '1rem' }}>
             <AlertCircle size={18} />
             <span>{error}</span>
           </div>
@@ -137,10 +190,41 @@ const ResetPasswordPage = () => {
             </div>
           </div>
 
-          <button type="submit" className="btn-primary" disabled={isLoading || !!success}>
+          <button type="submit" className="btn-primary" disabled={isLoading || !!success} style={{ marginBottom: '1.5rem' }}>
             {isLoading ? 'Resetting...' : 'Reset Password'}
             {!isLoading && <ArrowRight size={18} />}
           </button>
+
+          {!success && (
+            <div style={{ fontSize: '0.9rem', color: 'rgba(255, 255, 255, 0.7)', textAlign: 'center' }}>
+              Didn't receive the code?{' '}
+              {cooldown > 0 ? (
+                <span style={{ color: 'rgba(255, 255, 255, 0.5)' }}>
+                  Resend in {cooldown}s
+                </span>
+              ) : (
+                <button 
+                  type="button" 
+                  onClick={handleResend}
+                  disabled={isResending}
+                  style={{ 
+                    background: 'none', 
+                    border: 'none', 
+                    color: 'var(--primary-color)', 
+                    cursor: 'pointer',
+                    fontWeight: '600',
+                    padding: 0,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.25rem'
+                  }}
+                >
+                  {isResending ? <Loader className="spinner" size={14} /> : <RefreshCw size={14} />}
+                  {isResending ? 'Sending...' : 'Resend Code'}
+                </button>
+              )}
+            </div>
+          )}
         </form>
 
         <p style={{ marginTop: '1.5rem', textAlign: 'center', fontSize: '0.875rem' }}>

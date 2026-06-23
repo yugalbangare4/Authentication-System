@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Mail, Lock, AlertCircle, CheckCircle, ArrowRight } from 'lucide-react';
+import { Mail, Lock, AlertCircle, CheckCircle, ArrowRight, ArrowLeft } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 const LoginPage = () => {
@@ -33,7 +33,7 @@ const LoginPage = () => {
       }
 
       login(data.token, data.user);
-      navigate('/');
+      navigate('/dashboard');
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -43,9 +43,14 @@ const LoginPage = () => {
 
   return (
     <div className="page-wrapper">
-      <div className="auth-container glass-container">
-        <h1>Welcome back</h1>
-        <p style={{ marginBottom: '2rem' }}>Please enter your details to sign in.</p>
+      <div className="auth-container">
+        <button className="back-btn" onClick={() => navigate('/login')} id="email-login-back-btn">
+          <ArrowLeft size={16} />
+          All login options
+        </button>
+        <div className="glass-container">
+        <h1>Sign in</h1>
+        <p style={{ marginBottom: '2rem' }}>Enter your email and password to continue.</p>
 
         {verified && (
           <div className="alert alert-success">
@@ -107,7 +112,7 @@ const LoginPage = () => {
             </div>
           </div>
 
-          <button type="submit" className="btn-primary" disabled={isLoading}>
+          <button type="submit" className="btn-primary" id="email-login-submit" disabled={isLoading}>
             {isLoading ? 'Signing in...' : 'Sign in'}
             {!isLoading && <ArrowRight size={18} />}
           </button>
@@ -115,8 +120,9 @@ const LoginPage = () => {
 
         <p style={{ marginTop: '1.5rem', textAlign: 'center', fontSize: '0.875rem' }}>
           Don't have an account?{' '}
-          <Link to="/register" className="link">Sign up</Link>
+          <Link to="/signup" className="link">Sign up</Link>
         </p>
+        </div>
       </div>
     </div>
   );

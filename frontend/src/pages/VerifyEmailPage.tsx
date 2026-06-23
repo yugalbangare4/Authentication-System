@@ -134,7 +134,7 @@ const VerifyEmailPage = () => {
         throw new Error(data.error || 'Failed to verify email');
       }
 
-      navigate('/login?verified=true');
+      navigate('/login/email?verified=true');
     } catch (err: any) {
       setError(err.message);
     } finally {

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Mail, Lock, User, AlertCircle, ArrowRight } from 'lucide-react';
+import { Mail, Lock, User, AlertCircle, ArrowRight, ArrowLeft } from 'lucide-react';
 
 const RegisterPage = () => {
   const [name, setName] = useState('');
@@ -38,9 +38,14 @@ const RegisterPage = () => {
 
   return (
     <div className="page-wrapper">
-      <div className="auth-container glass-container">
-        <h1>Create an account</h1>
-        <p style={{ marginBottom: '2rem' }}>Sign up to get started.</p>
+      <div className="auth-container">
+        <button className="back-btn" onClick={() => navigate('/signup')} id="email-signup-back-btn">
+          <ArrowLeft size={16} />
+          All sign up options
+        </button>
+        <div className="glass-container">
+        <h1>Create account</h1>
+        <p style={{ marginBottom: '2rem' }}>Fill in your details to get started.</p>
 
         {error && (
           <div className="alert alert-error">
@@ -110,7 +115,7 @@ const RegisterPage = () => {
             </div>
           </div>
 
-          <button type="submit" className="btn-primary" disabled={isLoading}>
+          <button type="submit" className="btn-primary" id="email-signup-submit" disabled={isLoading}>
             {isLoading ? 'Creating account...' : 'Create account'}
             {!isLoading && <ArrowRight size={18} />}
           </button>
@@ -120,6 +125,7 @@ const RegisterPage = () => {
           Already have an account?{' '}
           <Link to="/login" className="link">Sign in</Link>
         </p>
+        </div>
       </div>
     </div>
   );
